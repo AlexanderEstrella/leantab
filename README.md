@@ -42,6 +42,8 @@ changes (1 added, 1 removed):
 
 No screenshot was needed to know the save worked.
 
+**Measured:** on an app-style page, one LeanTab view was about 10× smaller than one screenshot, and the result of an action came back in about 70 tokens. On long reading pages a full text snapshot can cost more than a screenshot. See [bench/RESULTS.md](bench/RESULTS.md) for the method, all five pages, and the script to measure your own.
+
 ## What it does
 
 | | |
