@@ -152,8 +152,10 @@
   function nameOf(el, k) {
     const lb = el.getAttribute('aria-labelledby');
     const lbText = lb && lb.split(/\s+/).map((id) => document.getElementById(id)?.innerText || '').join(' ');
-    const labels = el.labels && [...el.labels].map((l) => l.innerText).join(' ');
-    const field = ['input', 'file', 'select', 'text', 'check', 'radio', 'combo'].includes(k);
+    // a label that wraps its field would otherwise include the field's own text (for example a select's options)
+    const ownText = (l) => { const c = l.cloneNode(true); c.querySelectorAll('input,select,textarea,button').forEach((x) => x.remove()); return c.textContent.trim(); };
+    const labels = el.labels && [...el.labels].map(ownText).join(' ');
+    const field =['input', 'file', 'select', 'text', 'check', 'radio', 'combo'].includes(k);
     const sub = (sel, attr) => (field ? '' : el.querySelector?.(sel)?.getAttribute(attr));
     const text = el.tagName === 'INPUT' ? el.value : el.innerText;
     const cands = field ? [
