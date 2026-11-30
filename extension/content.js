@@ -311,7 +311,7 @@
       if (tag === 'LABEL' && hiddenFileInput(el)) { this.token(el, 'btn'); return; }
 
       // interactive
-      const k = kindOf(el, cs, parentPointer);
+      const k = this.mode === 'interactive' && tag === 'A' && el.hasAttribute('href') && isProseLink(el) ? null : kindOf(el, cs, parentPointer);
       if (k) {
         const heuristic = k === 'click' || k === 'tree' || k === 'option';
         const big = heuristic && (el.querySelector(INTERACTIVE_SEL) || (el.innerText || '').length > 120);
@@ -331,7 +331,7 @@
       else if (tag === 'DIALOG') group = 'dialog';
       else if (tag === 'NAV') group = 'nav';
       else if (role && GROUP_ROLES[role]) group = GROUP_ROLES[role];
-      const isList = tag === 'UL' || tag === 'OL' || group === 'nav' || group === 'menu';
+      const isList = tag === 'UL' || tag === 'OL' || group === 'nav' || group === 'menu' || (this.mode === 'interactive' && mostlyLinks(el));
 
       if (group && !this.inline) {
         this.flush(d);
@@ -368,16 +368,19 @@
     }
 
     walkListish(el, d, ptr, capped) {
-      const cap = this.o.listCap ?? 30;
+      const drill = this.mode === 'interactive' && this.o.scope && byRef(this.o.scope) === el; // scope=<ref> of a list shows all of it
+      const cap = drill ? 0 : this.o.listCap ?? 30;
       if (!capped || !cap) return this.walkChildren(el, d, ptr);
+      const rows = this.mode === 'interactive' && mostlyLinks(el); // bare links: one line each, so the cap counts them
       const before = this.items.length;
       const kids = [...(el.shadowRoot ? el.shadowRoot.childNodes : []), ...el.childNodes];
       for (let i = 0; i < kids.length; i++) {
         this.walk(kids[i], d, ptr);
+        if (rows) this.flush(d);
         if (this.items.length - before >= cap) {
           const rest = kids.slice(i + 1).filter((n) => n.nodeType === 1).length;
           this.flush(d);
-          if (rest) this.items.push({ d, s: `… +${rest} more (use find)` });
+          if (rest) this.items.push({ d, s: this.mode === 'interactive' ? `… +${rest} more links (find "<text>" or snapshot scope=${refOf(el)})` : `… +${rest} more (use find)` });
           return;
         }
       }
@@ -421,6 +424,23 @@
     const fields = el.querySelectorAll('input:not([type=hidden]),select,textarea').length;
     return fields * 2 < rows.length;
   }
+
+  // interactive mode: an inline link inside running text is not a control to act on (find still returns it)
+  function isProseLink(a) {
+    if (a.closest('nav,header,footer,[role=navigation],[role=menu],[role=menubar],[role=tab],[role=toolbar],[role=button]')) return false;
+    if (/btn|button/i.test(a.getAttribute('class') || '') || getComputedStyle(a).display !== 'inline') return false;
+    if (a.closest('h1,h2,h3,h4,h5,h6')) return false; // a heading link (search result or card title) is a control
+    const b = a.closest('p,li,td,blockquote,dd,figcaption');
+    if (!b || (b.tagName === 'LI' && !b.closest('article,main,[role=main]'))) return false;
+    if (b.tagName !== 'P' && b.querySelector('a[href]') === a) return false; // a list item's or cell's first link is its main action
+    if (b.tagName === 'TD' && !isDataTable(b.closest('table'))) return false;
+    let n = b.textContent.length; // text around the links must be more than a label
+    for (const l of b.querySelectorAll('a[href]')) n -= l.textContent.length;
+    return n > 80;
+  }
+
+  // an element whose children are mostly standalone links (a link row or menu without ul/nav; not a paragraph of prose links)
+  const mostlyLinks = (el) => el.children.length > 8 && [...el.children].filter((c) => c.tagName === 'A' && !isProseLink(c)).length > el.children.length * 0.7;
 
   // a cell holding a control keeps its [ref ...] token whole; page text cannot contain '[' (see defang)
   function cellText(cell, o) {

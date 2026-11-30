@@ -388,11 +388,11 @@ async function render(tabId, opts = {}) {
   return { head, lines, results, seen };
 }
 
-function budget(text, maxChars) {
+function budget(text, maxChars, mode) {
   const max = maxChars || 15000;
   if (text.length <= max) return text;
   const cut = text.lastIndexOf('\n', max);
-  return text.slice(0, cut > 0 ? cut : max) + `\n… truncated (${text.length} chars total). Narrow it: mode=interactive, scope=<ref>, frame=<id>, or find.`;
+  return text.slice(0, cut > 0 ? cut : max) + `\n… truncated (${text.length} chars total). ${mode === 'interactive' ? 'Use find "<text>" first, or scope=<ref>, frame=<id>.' : 'Narrow it: mode=interactive, scope=<ref>, frame=<id>, or find.'}`;
 }
 
 // Lines that changed between two renders; null when too much changed to list.
@@ -480,7 +480,7 @@ async function snapshotBody(tabId, a) {
     const fr = results.map((f) => ({ id: f.frameId, parent: f.parentFrameId, url: cleanUrl(f.url), title: f.r?.title, hidden: f.r?.hidden, error: f.err || f.r?.error, items: f.r?.items }));
     return { text: budget(JSON.stringify({ tab: tabId, header: head, frames: fr }), a.maxChars || 30000) };
   }
-  return { text: budget([...head, ...lines].join('\n'), a.maxChars) };
+  return { text: budget([...head, ...lines].join('\n'), a.maxChars, a.mode) };
 }
 const cmdSnapshot = (a) => locked(a, (tabId) => snapshotBody(tabId, a));
 
