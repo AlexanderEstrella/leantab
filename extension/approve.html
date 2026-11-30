@@ -1,0 +1,33 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>LeanTab: allow file upload?</title>
+<style>
+  body { font: 14px system-ui, sans-serif; margin: 16px; color: #222; }
+  h1 { font-size: 16px; margin: 0 0 12px; }
+  dl { margin: 0; }
+  dt { color: #555; margin-top: 8px; }
+  dd { margin: 2px 0 0; word-break: break-all; font-family: Consolas, monospace; }
+  .btns { margin-top: 18px; display: flex; gap: 8px; }
+  button { padding: 6px 18px; font-size: 14px; }
+  #allow { background: #1a7f37; color: #fff; border: 0; border-radius: 4px; }
+  #deny { border: 1px solid #999; background: #fff; border-radius: 4px; }
+  .trust { display: flex; gap: 6px; align-items: flex-start; margin-top: 14px; color: #555; }
+</style>
+</head>
+<body>
+  <h1>An AI agent wants to upload a file</h1>
+  <dl>
+    <dt>File</dt><dd id="name"></dd>
+    <dt>Size</dt><dd id="size"></dd>
+    <dt>Destination site</dt><dd id="origin"></dd>
+  </dl>
+  <label class="trust" id="trustRow" hidden><input id="trust" type="checkbox"><span>Always allow uploads to <b id="trustOrigin"></b> (from your allowed folders)</span></label>
+  <div class="btns">
+    <button id="allow" type="button">Allow</button>
+    <button id="deny" type="button">Deny</button>
+  </div>
+  <script src="approve.js"></script>
+</body>
+</html>

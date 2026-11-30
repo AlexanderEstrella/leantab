@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui, sans-serif; width: 300px; margin: 12px; color: #222; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; background: #b00; }
+  .connected .dot { background: #1a7f37; }
+  .connecting .dot { background: #d29922; }
+  label { display: block; margin-top: 10px; color: #555; }
+  input[type=text] { width: 100%; box-sizing: border-box; }
+  input[type=number] { width: 90px; }
+  .row { display: flex; gap: 6px; margin-top: 4px; }
+  .row input { flex: 1; }
+  button { margin-top: 4px; }
+  small { color: #777; display: block; margin-top: 8px; }
+  #trusted { list-style: none; margin: 4px 0 0; padding: 0; }
+  #trusted li { display: flex; gap: 6px; align-items: center; justify-content: space-between; word-break: break-all; }
+  #trusted button { margin: 0; }
+  #msg { color: #b00; margin-top: 4px; min-height: 1em; }
+  .check { display: flex; gap: 6px; align-items: flex-start; color: #222; }
+</style>
+</head>
+<body>
+  <div id="status" class="unpaired"><span class="dot"></span><span id="txt">Not paired</span></div>
+
+  <label for="code">Pairing code</label>
+  <div class="row">
+    <input id="code" type="text" autocomplete="off" spellcheck="false" placeholder="LT-...">
+    <button id="save" type="button">Save</button>
+  </div>
+  <div id="msg"></div>
+  <small>Run <code>npx leantab-mcp pair</code> to get the code.</small>
+
+  <label>Server port <input id="port" type="number" min="1024" max="65535"></label>
+
+  <label>Site access</label>
+  <button id="perm" type="button">Allow LeanTab on all sites</button>
+  <span id="permTxt"></span>
+
+  <button id="reconnect" type="button" hidden>Reconnect</button>
+
+  <label class="check"><input id="allowAccept" type="checkbox"><span>Let agents accept confirm dialogs</span></label>
+
+  <label>Trusted sites for uploads</label>
+  <ul id="trusted"></ul>
+
+  <small>Connects to the LeanTab MCP server on 127.0.0.1 once paired.</small>
+  <script src="popup.js"></script>
+</body>
+</html>

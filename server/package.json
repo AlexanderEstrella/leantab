@@ -1,0 +1,46 @@
+{
+  "name": "leantab-mcp",
+  "version": "0.2.0",
+  "description": "Let AI agents read and use your real Chrome as compact text, every frame included, instead of screenshots.",
+  "main": "index.js",
+  "keywords": [
+    "mcp",
+    "browser",
+    "chrome",
+    "ai-agent",
+    "automation",
+    "model-context-protocol"
+  ],
+  "author": "Alex Estrella",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "ws": "8.22.2",
+    "zod": "^4.6.7"
+  },
+  "type": "module",
+  "bin": {
+    "leantab-mcp": "index.js"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "prepack": "node -e \"for(const f of ['README.md','LICENSE'])require('fs').copyFileSync('../'+f,f)\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AlexanderEstrella/leantab.git",
+    "directory": "server"
+  },
+  "homepage": "https://github.com/AlexanderEstrella/leantab#readme",
+  "bugs": {
+    "url": "https://github.com/AlexanderEstrella/leantab/issues"
+  }
+}
