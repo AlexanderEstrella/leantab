@@ -1,6 +1,7 @@
 {
   "name": "leantab-mcp",
-  "version": "0.2.0",
+  "mcpName": "io.github.AlexanderEstrella/leantab",
+  "version": "0.2.1",
   "description": "Let AI agents read and use your real Chrome as compact text, every frame included, instead of screenshots.",
   "main": "index.js",
   "keywords": [
