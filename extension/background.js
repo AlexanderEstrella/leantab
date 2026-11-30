@@ -623,8 +623,9 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
   const a = approvals.get(msg.approve);
   if (!a) return;
   const allow = msg.allow === true;
-  if (allow && msg.trust === true) addTrusted(a.origin).finally(() => a.done(true));
-  else a.done(allow);
+  // answer first: the window closes right after this message, and a close counts as deny
+  a.done(allow);
+  if (allow && msg.trust === true) addTrusted(a.origin);
 });
 chrome.windows.onRemoved.addListener((winId) => {
   for (const a of approvals.values()) if (a.winId === winId) a.done(false);
