@@ -2,6 +2,8 @@
 
 # LeanTab
 
+[![npm](https://img.shields.io/npm/v/leantab-mcp?label=leantab-mcp)](https://www.npmjs.com/package/leantab-mcp) [![MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.AlexanderEstrella%2Fleantab-10b981)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.AlexanderEstrella/leantab) [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 **Let your AI use your browser for you, as lean text instead of screenshots.**
 
 LeanTab is a Chrome extension plus a small local MCP server. Together they let an AI agent (Claude, or any MCP client) read and operate the web pages you choose, in your real Chrome. It gets your logins and tabs, and it sees every frame of the page, as compact text instead of screenshots.
