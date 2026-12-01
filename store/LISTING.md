@@ -48,7 +48,7 @@ No remote code. All code ships in the package. The local server sends only data 
 Collected and handled: website content, and web history (the URLs and titles of tabs the agent works in). It is handled locally and passed only to the user's own local server and AI client. Not sold, not used for unrelated purposes, not used for creditworthiness. No data goes to the developer.
 
 ## Privacy policy URL
-https://github.com/AlexanderEstrella/leantab/blob/main/PRIVACY.md
+https://alexanderestrella.github.io/leantab/PRIVACY.html
 
 ## Test instructions for reviewers
 1. `npx leantab-mcp pair` (Node 18+), then paste the code into the LeanTab popup and click Save, then "Allow LeanTab on all sites".
