@@ -810,15 +810,18 @@ async function cmdTabs(a) {
     return { text: `opened tab ${t.id}` };
   }
   if (a.action === 'select') {
+    if (!a.tab) throw new Error('tabs action=select needs tab (an id from tabs_list)');
     const t = await webTab(+a.tab);
     await chrome.tabs.update(t.id, { active: true });
     await setPin(a, t.id);
     return { text: `selected tab ${t.id}` };
   }
   if (a.action === 'close') {
-    const t = await webTab(+a.tab);
-    await chrome.tabs.remove(t.id);
-    return { text: `closed tab ${t.id}` };
+    // no tab given: this agent's own pinned tab. Never the user's active tab, so an unpinned session must name one.
+    if (!a.tab && (await chrome.storage.session.get(pinKey(a)))[pinKey(a)] === undefined) throw new Error('tabs action=close needs tab (an id from tabs_list)');
+    const id = await tabFor(a);
+    await chrome.tabs.remove(id);
+    return { text: `closed tab ${id}` };
   }
   const pinned = (await chrome.storage.session.get(pinKey(a)))[pinKey(a)];
   const tabs = (await chrome.tabs.query({})).filter((t) => isWeb(t.url)); // never list the approval window or other extension pages

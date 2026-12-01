@@ -20,4 +20,4 @@ After an action, LeanTab returns only what changed. On the demo form, "fill the 
 **What this shows, honestly**
 - On app-style pages (forms, dashboards, admin screens) a LeanTab view is roughly 10× smaller than one screenshot, it covers frames a screenshot agent can't act inside, and each action's result costs tens of tokens.
 - On long reading pages a full text snapshot costs more than one screenshot, though it covers the whole page rather than one screen. There, use `find` or `snapshot scope=<ref>`. The default 15,000-character cap also keeps a single call bounded.
-- `mode=interactive` is too large on link-heavy pages like Wikipedia, where thousands of links count as controls. Collapsing long link lists in that mode is planned.
+- `mode=interactive` is too large on link-heavy pages like Wikipedia, where thousands of links count as controls. Since 0.2.2 that mode collapses long link lists and skips inline prose links; the numbers above were measured before that change.

@@ -25,6 +25,8 @@
     s = defang((s || '').replace(/\s+/g, ' ').trim());
     return s.length > max ? s.slice(0, max - 1) + '…' : s;
   };
+  // Open and closed shadow roots alike (sites such as Reddit keep visible labels in closed ones); chrome.dom is content-script only.
+  const shadowOf = (el) => { try { return el.shadowRoot || globalThis.chrome?.dom?.openOrClosedShadowRoot?.(el) || null; } catch { return null; } };
   // a cut-off line says how much is missing
   const cap = (s, max) => (s.length > max ? `${s.slice(0, max)}…(+${s.length - max} chars)` : s);
   // page text must not start a line that looks like a heading (#) or alert (!)
@@ -158,9 +160,11 @@
     const field =['input', 'file', 'select', 'text', 'check', 'radio', 'combo'].includes(k);
     const sub = (sel, attr) => (field ? '' : el.querySelector?.(sel)?.getAttribute(attr));
     const text = el.tagName === 'INPUT' ? el.value : el.innerText;
+    // a role=radio/checkbox element (not a real <input>) carries its label inside itself, often in a shadow root
+    const ownLabel = (k === 'check' || k === 'radio') && el.tagName !== 'INPUT' ? deepText(el) : '';
     const cands = field ? [
-      labels, lbText, el.getAttribute('aria-label'), el.getAttribute('placeholder'), el.title,
-      k === 'file' ? '' : nearbyLabel(el), el.getAttribute('alt'), el.name, el.id
+      labels, lbText, el.getAttribute('aria-label'), ownLabel, el.getAttribute('placeholder'), el.title,
+      k === 'file' ? '' : nearbyLabel(el), el.getAttribute('alt'), shadowHostName(el), el.name, el.id
     ] : [
       lbText, labels,
       /[\p{L}\p{N}]/u.test(text || '') ? text : el.getAttribute('aria-label') || el.title || text,
@@ -169,6 +173,26 @@
     ];
     for (const c of cands) { const t = clean(c); if (t) return t; }
     return '';
+  }
+
+  // text of an element including its open and closed shadow roots (innerText stops at a shadow boundary)
+  function deepText(el, out = [], budget = { n: 200 }) {
+    for (const c of [...(shadowOf(el)?.childNodes || []), ...el.childNodes]) {
+      if (--budget.n < 0) break;
+      if (c.nodeType === 3) out.push(c.textContent);
+      else if (c.nodeType === 1 && !['STYLE', 'SCRIPT', 'SLOT'].includes(c.tagName)) deepText(c, out, budget);
+    }
+    return out.join(' ');
+  }
+
+  // A field inside a web component's shadow root (e.g. <x-radio><span>Showcase</span></x-radio>) is often named only
+  // by what the page put in the host: its aria-label, its label, or its own light-DOM text shown through a <slot>.
+  function shadowHostName(el) {
+    const root = el.getRootNode?.();
+    if (!(root instanceof ShadowRoot)) return '';
+    const h = root.host;
+    const slotted = [...root.querySelectorAll('slot')].flatMap((s) => s.assignedNodes({ flatten: true })).map((n) => n.textContent).join(' ');
+    return h.getAttribute('aria-label') || (h.labels && [...h.labels].map((l) => l.textContent).join(' ')) || slotted || h.textContent || '';
   }
 
   // the file input a <label> controls or contains, if a person cannot see it
@@ -255,7 +279,8 @@
     }
 
     walkChildren(el, d, ptr) {
-      if (el.shadowRoot) for (const c of el.shadowRoot.childNodes) this.walk(c, d, ptr);
+      const sr = shadowOf(el);
+      if (sr) for (const c of sr.childNodes) this.walk(c, d, ptr);
       for (const c of el.childNodes) this.walk(c, d, ptr);
     }
 
@@ -373,7 +398,7 @@
       if (!capped || !cap) return this.walkChildren(el, d, ptr);
       const rows = this.mode === 'interactive' && mostlyLinks(el); // bare links: one line each, so the cap counts them
       const before = this.items.length;
-      const kids = [...(el.shadowRoot ? el.shadowRoot.childNodes : []), ...el.childNodes];
+      const kids = [...(shadowOf(el)?.childNodes || []), ...el.childNodes];
       for (let i = 0; i < kids.length; i++) {
         this.walk(kids[i], d, ptr);
         if (rows) this.flush(d);
@@ -570,6 +595,12 @@
   }
   function fire(el, type) { el.dispatchEvent(new Event(type, { bubbles: true })); }
 
+  // A ref can be a wrapper such as <div role=combobox> around the real input; fill and type go to the field inside it.
+  const TEXT_FIELD = 'input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea,[contenteditable]:not([contenteditable=false])';
+  function textTarget(el) {
+    if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable) return el;
+    return el.querySelector(TEXT_FIELD) || shadowOf(el)?.querySelector(TEXT_FIELD) || null;
+  }
   function fill(el, v) {
     el.focus?.();
     if (el.isContentEditable) {
@@ -647,9 +678,13 @@
       case 'dblclick': click(el); mouse(el, 'dblclick'); break;
       case 'hover': for (const t of ['pointerover', 'pointerenter', 'mouseover', 'mouseenter', 'mousemove']) mouse(el, t); break;
       case 'focus': el.focus(); break;
-      case 'fill': fill(el, String(o.value ?? '')); break;
-      case 'clear': fill(el, ''); break;
-      case 'type': await typeText(el, String(o.value ?? '')); break;
+      case 'fill': case 'clear': case 'type': {
+        const t = textTarget(el);
+        if (!t) return { error: `${o.ref} is not a text field (no input, textarea or editable element inside it)` };
+        if (o.action === 'type') await typeText(t, String(o.value ?? ''));
+        else fill(t, o.action === 'clear' ? '' : String(o.value ?? ''));
+        break;
+      }
       case 'select': { const r = selectOpt(el, o.value); if (r.error) return { error: r.error }; note = r.note || null; break; }
       case 'check': case 'uncheck': {
         const on = el.tagName === 'INPUT' ? el.checked : el.getAttribute('aria-checked') === 'true';
