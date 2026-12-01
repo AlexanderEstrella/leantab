@@ -82,7 +82,7 @@ LeanTab gives software control of a logged-in browser, so it is strict about who
 
 Requires Chrome 116 or newer and Node.js 18 or newer.
 
-1. **Extension.** Install LeanTab from the Chrome Web Store. Or, from source: open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the `extension` folder.
+1. **Extension.** Install [LeanTab from the Chrome Web Store](https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce). Or, from source: open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the `extension` folder.
 2. **Server.** Add it to your MCP client. For Claude Code:
    ```
    claude mcp add leantab -- npx -y leantab-mcp@0.2.1
