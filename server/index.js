@@ -410,7 +410,7 @@ const step = z.object({
   value: z.string().optional().describe('fill/type: text. select: option text or value. press: key such as Enter, Tab, Escape, ArrowDown'),
   settle: z.number().int().optional().describe('Max ms to wait for the page to settle (default 1500)')
 });
-const MIMES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', csv: 'text/csv', txt: 'text/plain' };
+const MIMES = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', pdf: 'application/pdf', csv: 'text/csv', txt: 'text/plain', mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm' };
 
 // Builds the MCP server around a hub (anything with call(cmd, args, timeout, signal)); exported so tests can use a stub hub.
 export function createServer(hub) {

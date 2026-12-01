@@ -531,6 +531,10 @@ test('upload results are wrapped, images are not', async () => {
     assert.equal(hub.calls[0].cmd, 'upload');
     assert.deepEqual({ ...args, session: null }, { ref: 'e5', tab: undefined, name: 'a.txt', mime: 'text/plain', data: Buffer.from('hello').toString('base64'), session: null });
     assert.ok(!('sha' in args) && !('size' in args));
+    // videos keep their real type (sites like LinkedIn reject application/octet-stream)
+    writeFileSync(join(base, 'clip.MP4'), 'v');
+    unwrap(await m.call('upload', { ref: 'e5', path: join(base, 'clip.MP4') }));
+    assert.equal(hub.calls[1].args.mime, 'video/mp4');
     hub.reply = { image: 'AAAA', mime: 'image/png' };
     const img = await m.call('screenshot');
     assert.deepEqual(img.content, [{ type: 'image', data: 'AAAA', mimeType: 'image/png' }]);
