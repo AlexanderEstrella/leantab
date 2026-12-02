@@ -16,6 +16,7 @@ Safety: paired with an HMAC challenge both ways, listens on 127.0.0.1 only, mask
 - [GitHub repository](https://github.com/AlexanderEstrella/leantab): README with tools, safety model and known limits
 - [Chrome Web Store](https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce): the extension
 - [npm: leantab-mcp](https://www.npmjs.com/package/leantab-mcp): the MCP server
+- [Demo video](https://www.youtube.com/watch?v=jySDNl2coNo): 30 seconds on YouTube
 - [Benchmark](https://github.com/AlexanderEstrella/leantab/blob/main/bench/RESULTS.md): token measurements, including where LeanTab loses
 - [Protocol](https://github.com/AlexanderEstrella/leantab/blob/main/PROTOCOL.md): how the server and extension talk
 - [Security](https://github.com/AlexanderEstrella/leantab/blob/main/SECURITY.md): reporting and threat model
