@@ -21,3 +21,16 @@ After an action, LeanTab returns only what changed. On the demo form, "fill the 
 - On app-style pages (forms, dashboards, admin screens) a LeanTab view is roughly 10× smaller than one screenshot, it covers frames a screenshot agent can't act inside, and each action's result costs tens of tokens.
 - On long reading pages a full text snapshot costs more than one screenshot, though it covers the whole page rather than one screen. There, use `find` or `snapshot scope=<ref>`. The default 15,000-character cap also keeps a single call bounded.
 - `mode=interactive` is too large on link-heavy pages like Wikipedia, where thousands of links count as controls. Since 0.2.2 that mode collapses long link lists and skips inline prose links; the numbers above were measured before that change.
+
+## Re-run on 2026-12-02 (LeanTab 0.2.4, viewport 1920x911)
+
+Same script, same public pages. The browser window was wider this time, so one screenshot is larger (≈ 1,555 tokens) and the two runs are not directly comparable. The GitHub and npm pages had also changed since the first run.
+
+| Page | `snapshot mode=interactive` | `snapshot mode=full` | One screenshot (one viewport) |
+|---|---|---|---|
+| npmjs.com package page | 2,792 chars ≈ 698 tokens | 10,519 chars ≈ 2,630 tokens | ≈ 1,555 tokens |
+| github.com repository page | 4,707 chars ≈ 1,177 tokens | 13,466 chars ≈ 3,367 tokens | ≈ 1,555 tokens |
+| news.ycombinator.com front page | 6,605 chars ≈ 1,651 tokens | 6,712 chars ≈ 1,678 tokens | ≈ 1,555 tokens |
+| en.wikipedia.org "Orlando, Florida" | 33,024 chars ≈ 8,256 tokens | over 60,000 chars (hit the cap) | ≈ 1,555 tokens |
+
+What changed: Wikipedia's interactive view now fits (it hit the 60,000 cap before), but it is still about 5× one screenshot. HN is still slightly more than one screenshot. On those pages, use `find` or `snapshot scope=<ref>`.
