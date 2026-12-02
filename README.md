@@ -85,9 +85,9 @@ Requires Chrome 116 or newer and Node.js 18 or newer.
 1. **Extension.** Install [LeanTab from the Chrome Web Store](https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce). Or, from source: open `chrome://extensions`, turn on Developer mode, click "Load unpacked" and pick the `extension` folder.
 2. **Server.** Add it to your MCP client. For Claude Code:
    ```
-   claude mcp add leantab -- npx -y leantab-mcp@0.2.2
+   claude mcp add leantab -- npx -y leantab-mcp@0.2.3
    ```
-   For Claude Desktop or another client, use the command `npx` with the args `["-y", "leantab-mcp@0.2.2"]`.
+   For Claude Desktop or another client, use the command `npx` with the args `["-y", "leantab-mcp@0.2.3"]`.
 3. **Pair them.** Run `npx leantab-mcp pair`, copy the `LT-...` code, open the LeanTab popup, paste it and click Save. Then click **Allow LeanTab on all sites**. LeanTab only touches a page when your agent sends a command.
 4. **Try it.** Open any page and ask your agent: *"Use LeanTab to snapshot this page and tell me what's on it."*
 
