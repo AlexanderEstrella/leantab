@@ -93,6 +93,12 @@ Requires Chrome 116 or newer and Node.js 18 or newer.
 
 To allow uploads, set `LEANTAB_UPLOAD_ROOTS` to the folders the agent may upload from, separated by `;` on Windows or `:` elsewhere, for example `C:\Users\you\Pictures\to-upload`.
 
+## Directory listing
+
+LeanTab's listing on Glama shows the server's tools and a quality score: [glama.ai/mcp/servers/AlexanderEstrella/leantab](https://glama.ai/mcp/servers/AlexanderEstrella/leantab)
+
+<a href="https://glama.ai/mcp/servers/AlexanderEstrella/leantab"><img width="380" height="200" src="https://glama.ai/mcp/servers/AlexanderEstrella/leantab/badges/card.svg" alt="LeanTab MCP server on Glama"></a>
+
 ## Tools
 
 | Tool | Use |
