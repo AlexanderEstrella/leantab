@@ -1,0 +1,15 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>LeanTab fixture: commit on blur</title>
+<!-- Checks that `fill` blurs the field. Each field copies its value into the matching <output> only when it loses focus,
+     like Instagram's caption editor. Serve with: python -m http.server 8765 --bind 127.0.0.1 (in this folder),
+     open http://127.0.0.1:8765/blur.html, then: act fill <input ref> "hello"; the text must read "committed: hello". -->
+<label>Caption <input id="cap" type="text"></label> <output id="cap-out">committed: (none)</output><br>
+<label>Notes <textarea id="notes"></textarea></label> <output id="notes-out">committed: (none)</output><br>
+<div id="ce" contenteditable="true" role="textbox" aria-label="Editable"></div> <output id="ce-out">committed: (none)</output>
+<script>
+  const commit = (el, out, get) => el.addEventListener('blur', () => { out.value = 'committed: ' + (get() || '(none)'); });
+  commit(cap, document.getElementById('cap-out'), () => cap.value);
+  commit(notes, document.getElementById('notes-out'), () => notes.value);
+  commit(ce, document.getElementById('ce-out'), () => ce.textContent);
+</script>

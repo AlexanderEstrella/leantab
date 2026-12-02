@@ -612,6 +612,7 @@
       el.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: v }));
     }
     fire(el, 'change');
+    el.blur?.(); // some editors (Instagram captions) only commit the value when the field loses focus
   }
   async function typeText(el, v) {
     el.focus?.();
