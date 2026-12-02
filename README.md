@@ -118,7 +118,7 @@ LeanTab's listing on Glama shows the server's tools and a quality score: [glama.
 ## Known limits
 
 - Clicks and keys are synthetic events. Nearly all web apps accept them, but a page that insists on a real user gesture, such as opening a native file picker, needs a human click or the `upload` tool.
-- Closed shadow DOM, canvas-drawn content and PDFs inside frames can't be read as text.
+- Canvas-drawn content and PDFs inside frames can't be read as text. (Open and closed shadow DOM are read since 0.2.2.)
 - "Leave site?" prompts can't be answered automatically.
 - Refs belong to one version of a page. After the page changes, take a new snapshot.
 - Very long text lines and table cells are cut, and marked with how much was cut.

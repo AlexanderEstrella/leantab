@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LeanTab: let AI agents use your real Chrome browser as text, not screenshots</title>
+<meta name="description" content="LeanTab is a free, open-source Chrome extension and MCP server that lets AI agents like Claude read and use your real, logged-in Chrome as compact text, every iframe included, with diffs after each action instead of screenshots.">
+<link rel="canonical" href="https://alexanderestrella.github.io/leantab/">
+<link rel="icon" href="brand/icon32.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LeanTab: let AI agents use your real Chrome as text, not screenshots">
+<meta property="og:description" content="Free, open-source Chrome extension + MCP server. Your agent gets the page as compact text, every frame included, and only the changes after each click.">
+<meta property="og:url" content="https://alexanderestrella.github.io/leantab/">
+<meta property="og:image" content="https://alexanderestrella.github.io/leantab/brand/cover-wide.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LeanTab",
+  "alternateName": "leantab-mcp",
+  "description": "Chrome extension and local MCP server that lets AI agents read and operate your real, logged-in Chrome as compact text, including cross-origin iframes, with diffs after each action instead of screenshots.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows, macOS, Linux (Chrome 116+, Node.js 18+)",
+  "url": "https://alexanderestrella.github.io/leantab/",
+  "downloadUrl": "https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce",
+  "codeRepository": "https://github.com/AlexanderEstrella/leantab",
+  "license": "https://opensource.org/licenses/MIT",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "Alex Estrella", "url": "https://github.com/AlexanderEstrella" },
+  "keywords": "AI agent browser control, MCP server, Model Context Protocol, Claude browser, Chrome extension, browser automation, AI agents, token efficient"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "How do I let an AI agent use my Chrome browser?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Install the LeanTab Chrome extension, add the leantab-mcp server to your MCP client (for Claude Code: claude mcp add leantab -- npx -y leantab-mcp), run npx leantab-mcp pair and paste the code into the extension popup. Your agent can then read and act on pages in your own Chrome, with your existing logins." } },
+    { "@type": "Question", "name": "Why use text instead of screenshots for browser agents?",
+      "acceptedAnswer": { "@type": "Answer", "text": "A screenshot costs roughly 1,300 to 1,600 tokens per look and has to be repeated after every click. On an app-style form, LeanTab's text view measured about 107 tokens and the result of fill + Save came back as a diff of about 70 tokens. On long link-heavy pages (for example the Hacker News front page or a long Wikipedia article) text can cost more than one screenshot; the benchmark in the repo shows both." } },
+    { "@type": "Question", "name": "Can an AI agent read forms inside iframes?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. LeanTab runs in every frame, including cross-origin, nested and about:blank frames, and stitches them into one text view with refs like f2e1 (element 1 in frame 2), so the agent can fill and click inside them." } },
+    { "@type": "Question", "name": "Is it safe to give an AI agent my logged-in browser?",
+      "acceptedAnswer": { "@type": "Answer", "text": "LeanTab only accepts a paired local server (HMAC challenge both ways, 127.0.0.1 only), masks password and card fields, wraps page text as untrusted, works in one tab per agent and needs your click to approve uploads. It cannot stop an agent from clicking Send or Pay as you, so keep your AI client's tool approvals on for actions that matter." } },
+    { "@type": "Question", "name": "Which AI clients work with LeanTab?",
+      "acceptedAnswer": { "@type": "Answer", "text": "LeanTab is a standard stdio MCP server published on npm and in the official MCP Registry. It is developed and tested with Claude Code. Other MCP clients that run stdio servers, such as Claude Desktop, should work with the command npx -y leantab-mcp." } },
+    { "@type": "Question", "name": "Is LeanTab free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. LeanTab is free and MIT licensed. It has no servers, accounts or analytics and sends nothing to its author." } }
+  ]
+}
+</script>
+<style>
+  :root { --ink: #16181d; --muted: #5b6270; --line: #e4e7ec; --accent: #10b981; --bg: #fafbfc; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 820px; margin: 0 auto; padding: 48px 22px 80px; }
+  header { display: flex; align-items: center; gap: 14px; }
+  header img { width: 56px; height: 56px; }
+  h1 { font-size: 2.1rem; line-height: 1.2; margin: 28px 0 10px; letter-spacing: -0.02em; }
+  h2 { font-size: 1.35rem; margin: 44px 0 10px; }
+  h3 { font-size: 1.05rem; margin: 22px 0 4px; }
+  p, li { color: #2b2f37; }
+  .lead { font-size: 1.15rem; color: var(--muted); }
+  .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 8px; }
+  .cta a { padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; border: 1px solid var(--line); color: var(--ink); background: #fff; }
+  .cta a.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  pre { background: #0f1117; color: #e6e9ef; padding: 16px 18px; border-radius: 10px; overflow-x: auto; font-size: 14px; line-height: 1.5; }
+  code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+  p code, li code { background: #eef0f3; padding: 1px 5px; border-radius: 4px; font-size: 0.9em; }
+  table { border-collapse: collapse; width: 100%; font-size: 15px; margin: 10px 0; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; }
+  .note { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  a { color: #0b7a55; }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <img src="brand/logo1024.png" alt="LeanTab logo" width="56" height="56">
+  <strong style="font-size:1.3rem">LeanTab</strong>
+</header>
+
+<h1>Let your AI agent use your real Chrome, as text instead of screenshots</h1>
+<p class="lead">LeanTab is a free, open-source Chrome extension plus a small local MCP server. Your agent (Claude, or any MCP client) reads and operates the pages you choose in the Chrome you already use, with your logins, every iframe included, and gets back only what changed after each action.</p>
+
+<div class="cta">
+  <a class="primary" href="https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce">Add to Chrome</a>
+  <a href="https://github.com/AlexanderEstrella/leantab">GitHub</a>
+  <a href="https://www.npmjs.com/package/leantab-mcp">npm: leantab-mcp</a>
+</div>
+
+<h2>What the agent sees</h2>
+<pre><code># Order entry | https://app.example.com/orders/new | tab 12 | 3 frames
+[frame f2 "New order" app.example.com]
+ Customer | [f2e1 input]
+ Status | [f2e3 select ="Draft" opts:Draft / Open / Closed]
+ [f2e4 btn "Save"] [f2e5 btn "Cancel"]
+
+act fill f2e1 "Rivera Plumbing", click f2e4
+changes (1 added, 1 removed):
+- Status | [f2e3 select ="Draft" ...]
++ Status | [f2e3 select ="Open" ...]
++ [role=status "Order 1042 saved"]</code></pre>
+<p>No screenshot was needed to know the save worked.</p>
+
+<h2>What it costs, measured</h2>
+<table>
+  <tr><th>Page</th><th>LeanTab text</th><th>One screenshot</th></tr>
+  <tr><td>Form inside a cross-origin iframe</td><td>≈ 107 tokens per view</td><td>≈ 1,282 tokens</td></tr>
+  <tr><td>"Fill customer, click Save" result</td><td>≈ 70 token diff</td><td>another screenshot</td></tr>
+  <tr><td>Hacker News front page (controls view)</td><td>≈ 1,650 tokens</td><td>≈ 1,555 tokens</td></tr>
+  <tr><td>Long Wikipedia article (controls view)</td><td>≈ 8,250 tokens</td><td>≈ 1,555 tokens</td></tr>
+</table>
+<p class="note">Text estimated as characters / 4, screenshots with Anthropic's image formula; screenshot size depends on the window. LeanTab wins on app-style pages (forms, dashboards, admin screens) and loses on long link-heavy pages, where <code>find</code> or a scoped snapshot is the better tool. Method, raw numbers and the script: <a href="https://github.com/AlexanderEstrella/leantab/blob/main/bench/RESULTS.md">bench/RESULTS.md</a>.</p>
+
+<h2>Install in two minutes</h2>
+<ol>
+  <li>Install the <a href="https://chromewebstore.google.com/detail/leantab/mcmogfmabkcikchocpcbdglfbhdimjce">LeanTab extension</a> (Chrome 116+).</li>
+  <li>Add the server to your MCP client. Claude Code: <code>claude mcp add leantab -- npx -y leantab-mcp</code> (Node.js 18+).</li>
+  <li>Run <code>npx leantab-mcp pair</code>, paste the <code>LT-...</code> code into the extension popup, click Save, then allow it on all sites.</li>
+  <li>Ask your agent: <em>"Use LeanTab to snapshot this page and tell me what's on it."</em></li>
+</ol>
+
+<h2>Questions people ask</h2>
+
+<h3>How do I let an AI agent use my Chrome browser?</h3>
+<p>Install the LeanTab extension, add the <code>leantab-mcp</code> server to your MCP client and pair them with one code. The agent then works in your own Chrome, in its own tab, with the sites you're already signed into. No separate headless browser and no passwords handed over.</p>
+
+<h3>Why text instead of screenshots?</h3>
+<p>A screenshot is roughly 1,300 to 1,600 tokens per look and has to be repeated after every click to see what happened. LeanTab sends a compact text map once, then only the lines that changed. On forms and dashboards that is about ten times smaller per view. On long reading pages a full text view can cost more than a screenshot, and the benchmark says so.</p>
+
+<h3>Can it see forms inside iframes?</h3>
+<p>Yes. It runs in every frame, including cross-origin and nested ones, and shows them as one view with refs like <code>f2e1</code> (element 1 in frame 2). Many business apps keep their real forms in iframes, which top-frame-only readers miss.</p>
+
+<h3>Is it safe to give an AI my logged-in browser?</h3>
+<p>LeanTab only talks to a paired local server (HMAC challenge both ways, <code>127.0.0.1</code> only), masks password and card fields, labels page text as untrusted, keeps each agent in its own tab and needs your click to approve uploads. It can't stop an agent from clicking "Send" or "Pay" as you, so keep your AI client's tool approvals on for anything that matters. Details in <a href="https://github.com/AlexanderEstrella/leantab#safety-model">the safety model</a>.</p>
+
+<h3>Which AI clients work with it?</h3>
+<p>It's a standard stdio MCP server on npm and in the official MCP Registry (<code>io.github.AlexanderEstrella/leantab</code>). It's built and tested with Claude Code; other MCP clients that run stdio servers, such as Claude Desktop, use <code>npx -y leantab-mcp</code>.</p>
+
+<h3>How is it different from headless browser tools?</h3>
+<p>Headless tools such as Playwright are great for scripted testing in a separate browser. LeanTab is for an agent doing real work in the browser you already use: your sessions, your tabs, every frame in one text view, and a diff after each action.</p>
+
+<h3>Is it free?</h3>
+<p>Yes, MIT licensed. LeanTab has no servers, accounts or analytics and sends nothing to its author. If it saves you time, you can <a href="https://buymeacoffee.com/alexestrella">buy me a coffee</a>.</p>
+
+<footer>
+  Made by <a href="https://github.com/AlexanderEstrella">Alex Estrella</a>.
+  <a href="https://github.com/AlexanderEstrella/leantab">Source</a> ·
+  <a href="PRIVACY.html">Privacy</a> ·
+  <a href="https://github.com/AlexanderEstrella/leantab/issues">Issues</a> ·
+  <a href="llms.txt">llms.txt</a><br>
+  LeanTab is an independent project, not affiliated with or endorsed by Google or Anthropic. Chrome is a trademark of Google LLC.
+</footer>
+</main>
+</body>
+</html>
