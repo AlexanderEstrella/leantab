@@ -546,7 +546,7 @@
       items: w.items,
       title: clean(document.title, 50),
       idx: myIndexInParent(),
-      hidden: window.innerWidth === 0 || window.innerHeight === 0,
+      hidden: window !== window.top && (window.innerWidth === 0 || window.innerHeight === 0), // the top page is never an invisible frame (a minimized window has no size)
       alerts: opts.mode === 'text' ? [] : alerts()
     };
   }

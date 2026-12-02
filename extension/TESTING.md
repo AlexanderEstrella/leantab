@@ -37,6 +37,7 @@ Run after any change to `background.js`, `content.js` or the extension pages. Lo
 
 ## Acting
 - [ ] `fill` blurs the field: serve `bench/fixtures/` (`python -m http.server 8765 --bind 127.0.0.1`), open `blur.html`, fill one field alone, and its `committed:` text updates. Works for the input, the textarea and the contenteditable.
+- [ ] With the Chrome window minimized (zero viewport), `snapshot` then `act` on a ref from it works without a `find` first (#7). The snapshot header does not say "(1 hidden)" for the top page.
 - [ ] A failed step in a batch returns an error result and says "steps N-M not run".
 - [ ] A click that opens a new tab reports "new tab <id> opened: <url>" in the act output.
 - [ ] A click that navigates the page reports the new page, and refs from before it are stale.
