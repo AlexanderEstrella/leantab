@@ -22,7 +22,8 @@
   // Page text must not be able to imitate LeanTab's own [ref kind "name"] syntax, so brackets are swapped for look-alikes.
   const defang = (s) => String(s).replace(/\[/g, '‹').replace(/\]/g, '›');
   const clean = (s, max = 80) => {
-    s = defang((s || '').replace(/\s+/g, ' ').trim());
+    // form.id / form.name can be a child <input name="id"> (old.reddit does this), so ignore anything that isn't a string
+    s = defang((typeof s === 'string' ? s : '').replace(/\s+/g, ' ').trim());
     return s.length > max ? s.slice(0, max - 1) + '…' : s;
   };
   // Open and closed shadow roots alike (sites such as Reddit keep visible labels in closed ones); chrome.dom is content-script only.
