@@ -16,7 +16,7 @@
   const INTERACTIVE_SEL = 'a[href],button,input:not([type=hidden]),select,textarea,[role=button],[role=link],[role=checkbox],[role=tab],[role=menuitem],[onclick],[contenteditable=""],[contenteditable=true]';
   const GROUP_ROLES = { dialog: 'dialog', alertdialog: 'dialog', navigation: 'nav', tablist: 'tabs', menu: 'menu', menubar: 'menu', form: 'form', search: 'form' };
 
-  const S = { refs: new Map(), ids: new WeakMap(), n: 0, fid: 0 };
+  const S = { refs: new Map(), ids: new WeakMap(), sig: new Map(), n: 0, fid: 0 };
 
   // ---------- helpers ----------
   // Page text must not be able to imitate LeanTab's own [ref kind "name"] syntax, so brackets are swapped for look-alikes.
@@ -77,6 +77,8 @@
     return '';
   }
 
+  // kinds whose name is what the control is (not its typed content), so a changed name means a different control
+  const SIGNED = new Set(['btn', 'link', 'menu', 'click', 'check', 'radio']);
   function refOf(el) {
     let n = S.ids.get(el);
     if (!n || S.refs.get(n) !== el) {
@@ -92,7 +94,7 @@
     return el && el.isConnected ? el : null;
   }
   function prune() {
-    for (const [n, el] of S.refs) if (!el.isConnected) S.refs.delete(n);
+    for (const [n, el] of S.refs) if (!el.isConnected) { S.refs.delete(n); S.sig.delete(n); }
   }
 
   function myIndexInParent() {
@@ -273,6 +275,8 @@
         return;
       }
       const ref = refOf(el);
+      // remember what a clickable ref was called, so act can refuse it if a redraw reused the node for another control
+      if (SIGNED.has(k)) S.sig.set(S.ids.get(el), { k, name });
       // drop the name if the line already shows it as a label right before
       const prev = clean((this.seg[this.seg.length - 1] || '').replace(/[:*|]+\s*$/, ''));
       const showName = name && prev.toLowerCase() !== name.toLowerCase();
@@ -675,6 +679,11 @@
   async function act(o) {
     const el = o.ref ? byRef(o.ref) : null;
     if (!el && o.ref) return { error: `ref ${o.ref} is stale or unknown; take a new snapshot` };
+    const was = el && S.sig.get(S.ids.get(el));
+    if (was?.name) {
+      const now = nameOf(el, was.k);
+      if (now !== was.name) return { error: `ref ${o.ref} was "${q(was.name)}" in your snapshot but is now "${q(now)}" (the page reused it); take a new snapshot` };
+    }
     if (!el && o.action !== 'press' && o.action !== 'scroll') return { error: 'missing ref' };
     el?.scrollIntoView?.({ block: 'center', inline: 'nearest' });
     let note = null;

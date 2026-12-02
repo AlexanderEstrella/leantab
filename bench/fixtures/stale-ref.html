@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><title>stale ref fixture</title>
+<p>A redraw that reuses a DOM node for a different control (issue #1).</p>
+<button id=a onclick="document.getElementById('o').textContent='clicked: '+this.textContent">Save</button>
+<button id=r onclick="document.getElementById('a').textContent='Delete'">Reorder</button>
+<output id=o>clicked: (none)</output>
