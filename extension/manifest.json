@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LeanTab",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Let AI agents read and use web pages as compact text, every frame included, instead of screenshots. Pairs with leantab-mcp.",
   "author": "Alex Estrella",
   "minimum_chrome_version": "116",
