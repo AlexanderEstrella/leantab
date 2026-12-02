@@ -79,6 +79,9 @@
 
   // kinds whose name is what the control is (not its typed content), so a changed name means a different control
   const SIGNED = new Set(['btn', 'link', 'menu', 'click', 'check', 'radio']);
+  // the row a control sits in, so a reordered list can't swap row 3's Delete for row 4's; digits are dropped so
+  // ticking timestamps, counts and prices in the row don't count as a change
+  const rowOf = (el) => clean(el.closest?.('tr,li,[role=row],[role=listitem]')?.innerText?.replace(/\d+/g, '#'), 120);
   function refOf(el) {
     let n = S.ids.get(el);
     if (!n || S.refs.get(n) !== el) {
@@ -276,7 +279,7 @@
       }
       const ref = refOf(el);
       // remember what a clickable ref was called, so act can refuse it if a redraw reused the node for another control
-      if (SIGNED.has(k)) S.sig.set(S.ids.get(el), { k, name });
+      if (SIGNED.has(k)) S.sig.set(S.ids.get(el), { k, name, row: rowOf(el) });
       // drop the name if the line already shows it as a label right before
       const prev = clean((this.seg[this.seg.length - 1] || '').replace(/[:*|]+\s*$/, ''));
       const showName = name && prev.toLowerCase() !== name.toLowerCase();
@@ -683,6 +686,7 @@
     if (was?.name) {
       const now = nameOf(el, was.k);
       if (now !== was.name) return { error: `ref ${o.ref} was "${q(was.name)}" in your snapshot but is now "${q(now)}" (the page reused it); take a new snapshot` };
+      if (rowOf(el) !== was.row) return { error: `ref ${o.ref} "${q(now)}" is now in a different row than in your snapshot (the list changed); take a new snapshot` };
     }
     if (!el && o.action !== 'press' && o.action !== 'scroll') return { error: 'missing ref' };
     el?.scrollIntoView?.({ block: 'center', inline: 'nearest' });

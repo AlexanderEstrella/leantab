@@ -1,5 +1,12 @@
 <!doctype html><meta charset=utf-8><title>stale ref fixture</title>
-<p>A redraw that reuses a DOM node for a different control (issue #1).</p>
+<p>Redraws that reuse DOM nodes (issue #1).</p>
 <button id=a onclick="document.getElementById('o').textContent='clicked: '+this.textContent">Save</button>
 <button id=r onclick="document.getElementById('a').textContent='Delete'">Reorder</button>
+<ul>
+  <li><span>Invoice A</span> <button onclick="document.getElementById('o').textContent='deleted: '+this.previousElementSibling.textContent">Delete</button></li>
+  <li><span>Invoice B</span> <button onclick="document.getElementById('o').textContent='deleted: '+this.previousElementSibling.textContent">Delete</button></li>
+  <li><span id=tick>Updated 0s ago</span> <button onclick="document.getElementById('o').textContent='opened'">Open</button></li>
+</ul>
+<button id=s onclick="const x=document.querySelectorAll('li span');const t=x[0].textContent;x[0].textContent=x[1].textContent;x[1].textContent=t">Sort</button>
 <output id=o>clicked: (none)</output>
+<script>let n = 0; setInterval(() => { document.getElementById('tick').textContent = 'Updated ' + (++n) + 's ago'; }, 500);</script>
