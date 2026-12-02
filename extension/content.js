@@ -80,8 +80,16 @@
   // kinds whose name is what the control is (not its typed content), so a changed name means a different control
   const SIGNED = new Set(['btn', 'link', 'menu', 'click', 'check', 'radio']);
   // the row a control sits in, so a reordered list can't swap row 3's Delete for row 4's; digits are dropped so
-  // ticking timestamps, counts and prices in the row don't count as a change
-  const rowOf = (el) => clean(el.closest?.('tr,li,[role=row],[role=listitem]')?.innerText?.replace(/\d+/g, '#'), 120);
+  // ticking timestamps, counts and prices in the row don't count as a change, unless a sibling row has the same
+  // text without digits (two orders for one ticker): then the digits are what tells them apart, so they are kept
+  const ROW = 'tr,li,[role=row],[role=listitem]';
+  const rowOf = (el, memo = new Map()) => {
+    const row = el.closest?.(ROW);
+    if (!row) return '';
+    const flat = (r) => memo.get(r) ?? (memo.set(r, clean(r.innerText?.replace(/\d+/g, '#'), 120)), memo.get(r));
+    const twin = [...(row.parentElement?.children || [])].some((o) => o !== row && o.matches(ROW) && flat(o) === flat(row));
+    return twin ? clean(row.innerText, 120) : flat(row);
+  };
   function refOf(el) {
     let n = S.ids.get(el);
     if (!n || S.refs.get(n) !== el) {
@@ -252,6 +260,7 @@
       this.prefix = '';
       this.frameEls = inline ? [] : [...document.querySelectorAll('iframe,frame')];
       this.hideCache = new WeakMap();
+      this.rowMemo = new Map();
     }
     push(s) { if (s) this.seg.push(s); }
     flush(d) {
@@ -279,7 +288,7 @@
       }
       const ref = refOf(el);
       // remember what a clickable ref was called, so act can refuse it if a redraw reused the node for another control
-      if (SIGNED.has(k)) S.sig.set(S.ids.get(el), { k, name, row: rowOf(el) });
+      if (SIGNED.has(k)) S.sig.set(S.ids.get(el), { k, name, row: rowOf(el, this.rowMemo) });
       // drop the name if the line already shows it as a label right before
       const prev = clean((this.seg[this.seg.length - 1] || '').replace(/[:*|]+\s*$/, ''));
       const showName = name && prev.toLowerCase() !== name.toLowerCase();

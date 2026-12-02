@@ -7,6 +7,11 @@
   <li><span>Invoice B</span> <button onclick="document.getElementById('o').textContent='deleted: '+this.previousElementSibling.textContent">Delete</button></li>
   <li><span id=tick>Updated 0s ago</span> <button onclick="document.getElementById('o').textContent='opened'">Open</button></li>
 </ul>
+<ul>
+  <li><span class=ord>Order 101 AAPL</span> <button onclick="document.getElementById('o').textContent='cancelled: '+this.previousElementSibling.textContent">Cancel</button></li>
+  <li><span class=ord>Order 102 AAPL</span> <button onclick="document.getElementById('o').textContent='cancelled: '+this.previousElementSibling.textContent">Cancel</button></li>
+</ul>
+<button id=w onclick="const x=document.querySelectorAll('.ord');const t=x[0].textContent;x[0].textContent=x[1].textContent;x[1].textContent=t">Swap orders</button>
 <button id=s onclick="const x=document.querySelectorAll('li span');const t=x[0].textContent;x[0].textContent=x[1].textContent;x[1].textContent=t">Sort</button>
 <output id=o>clicked: (none)</output>
 <script>let n = 0; setInterval(() => { document.getElementById('tick').textContent = 'Updated ' + (++n) + 's ago'; }, 500);</script>
