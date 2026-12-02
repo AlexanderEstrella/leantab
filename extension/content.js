@@ -613,6 +613,7 @@
     }
     fire(el, 'change');
     el.blur?.(); // some editors (Instagram captions) only commit the value when the field loses focus
+    lastFilled = el;
   }
   async function typeText(el, v) {
     el.focus?.();
@@ -630,7 +631,9 @@
   function focusables() {
     return [...document.querySelectorAll('a[href],button,input:not([type=hidden]),select,textarea,[tabindex]:not([tabindex="-1"])')].filter((e) => !e.disabled && e.getClientRects().length);
   }
+  let lastFilled = null; // fill blurs, so a press with no ref goes back to the field just filled (fill search, press Enter)
   function press(el, k) {
+    if (!el && (!document.activeElement || document.activeElement === document.body) && lastFilled?.isConnected) { el = lastFilled; el.focus?.(); }
     const target = el || document.activeElement || document.body;
     const ok = key(target, k, 'keydown');
     if (k.length === 1 || k === 'Enter') key(target, k, 'keypress');
