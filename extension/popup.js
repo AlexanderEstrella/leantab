@@ -35,6 +35,18 @@ async function showStatus() {
   $('code').placeholder = pairKey ? 'LT-... (saved; paste a new code to replace)' : 'LT-...';
 }
 
+// Support: a quiet footer link always, and a small card only after real use (7+ days and 100+ agent actions).
+// "Not now" hides it for 60 days, a click on the coffee link for 180, "Don't ask again" for good. Counts stay local.
+const SUPPORT_URL = 'https://buymeacoffee.com/alexestrella';
+const DAY = 864e5;
+async function showSupport() {
+  const { usage = {}, support = {} } = await chrome.storage.local.get(['usage', 'support']);
+  const used = (usage.acts || 0) >= 100 && Date.now() - (usage.since || Date.now()) >= 7 * DAY;
+  const quiet = support.never || Date.now() < (support.snoozeUntil || 0);
+  $('supportCard').hidden = !used || quiet;
+}
+const snooze = (days) => chrome.storage.local.set({ support: { snoozeUntil: Date.now() + days * DAY } });
+
 async function showPerm() {
   const ok = await chrome.permissions.contains({ origins: ['<all_urls>'] });
   $('permTxt').textContent = ok ? 'Granted' : 'Not granted';
@@ -74,6 +86,12 @@ async function showTrusted() {
   await showStatus();
   await showPerm();
   await showTrusted();
+  for (const a of document.querySelectorAll('a.support')) a.href = SUPPORT_URL;
+  $('ver').textContent = 'v' + chrome.runtime.getManifest().version;
+  await showSupport();
+  document.querySelector('#supportCard a.support').addEventListener('click', () => snooze(180));
+  $('supportLater').addEventListener('click', async () => { await snooze(60); showSupport(); });
+  $('supportNever').addEventListener('click', async () => { await chrome.storage.local.set({ support: { never: true } }); showSupport(); });
 
   $('port').addEventListener('change', () => chrome.storage.local.set({ port: +$('port').value || 17345 }));
   $('allowAccept').addEventListener('change', () => chrome.storage.local.set({ allowAccept: $('allowAccept').checked }));

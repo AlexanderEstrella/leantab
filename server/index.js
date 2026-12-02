@@ -552,7 +552,7 @@ export function createServer(hub) {
 async function main() {
   const token = loadToken();
   if (process.argv[2] === 'pair') {
-    console.log(`LeanTab pairing code (keep it secret, it lets a program control your Chrome):\n\n  ${pairCode(token)}\n\nPaste this into the LeanTab extension popup.`);
+    console.log(`LeanTab pairing code (keep it secret, it lets a program control your Chrome):\n\n  ${pairCode(token)}\n\nPaste this into the LeanTab extension popup.\n\nLeanTab is free. If it saves you time: https://buymeacoffee.com/alexestrella`);
     return;
   }
   const hub = new Hub({ token });

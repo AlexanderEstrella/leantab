@@ -41,6 +41,7 @@
     "directory": "server"
   },
   "homepage": "https://github.com/AlexanderEstrella/leantab#readme",
+  "funding": "https://buymeacoffee.com/alexestrella",
   "bugs": {
     "url": "https://github.com/AlexanderEstrella/leantab/issues"
   }

@@ -128,6 +128,10 @@ LeanTab's listing on Glama shows the server's tools and a quality score: [glama.
 
 Made by **Alex Estrella**. Issues and ideas are welcome.
 
+## Support
+
+LeanTab is free and MIT licensed, built and maintained by one person. If it saves you time or tokens, you can [buy me a coffee](https://buymeacoffee.com/alexestrella). It helps keep it maintained.
+
 LeanTab is an independent project. It is not affiliated with or endorsed by Google or Anthropic. Chrome is a trademark of Google LLC.
 
 ## License

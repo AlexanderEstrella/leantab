@@ -13,7 +13,7 @@ To do its job, LeanTab reads the content of pages you let it access: text, form 
 - **LeanTab itself has no servers.** The developer receives nothing: no page content, no browsing history, no analytics, no tracking and no accounts.
 
 ## What LeanTab stores
-Only in your browser's local extension storage: the pairing code, the port number and your settings. On your computer, the server stores its pairing token in your user profile folder. Nothing is synced or shared.
+Only in your browser's local extension storage: the pairing code, the port number, your settings, and a count of agent actions with the date of the first one (used only to decide when the popup shows a "support LeanTab" note). On your computer, the server stores its pairing token in your user profile folder. Nothing is synced or shared.
 
 ## Protecting sensitive data
 In text views, password, card, one-time-code and similar fields are masked before page content reaches your agent. Detection is best effort, and screenshots show the screen as it is. Query strings are removed from the URLs LeanTab reports. File uploads need folders you allow in advance, plus a real click on Allow for each upload.

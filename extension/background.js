@@ -878,5 +878,12 @@ async function handle(cmd, args, ctx) {
   const f = COMMANDS[cmd];
   if (!f) throw new Error(`unknown command ${cmd}`);
   if (!(await chrome.permissions.contains({ origins: ['<all_urls>'] }))) throw new Error(NEED_ACCESS);
-  return f(args, ctx);
+  const out = await f(args, ctx);
+  if (cmd === 'act') countAct();
+  return out;
+}
+// Local only, never sent anywhere: the popup uses it to decide when to show the support card.
+async function countAct() {
+  const { usage = {} } = await chrome.storage.local.get('usage');
+  await chrome.storage.local.set({ usage: { since: usage.since || Date.now(), acts: (usage.acts || 0) + 1 } });
 }
